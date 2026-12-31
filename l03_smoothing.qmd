@@ -1285,7 +1285,7 @@ p6 <- forecast::ggAcf(diff(shampoo, differences = 2)) +
 :::
 
 A deterministic linear trend can be also eliminated by differencing. 
-For example, consider a time series $X-t$ with a deterministic linear trend:
+For example, consider a time series $X_t$ with a deterministic linear trend:
 $$
 X_t = a + b t + Z_t,
 $$
@@ -1296,7 +1296,7 @@ $$
 (1 - B)X_t &= X_t - X_{t-1} \\
 &= a + b t + Z_t - (a + b (t - 1) + Z_{t-1}) \\
 &= a + b t + Z_t - a - b t + b - Z_{t-1} \\
-&= b + Z_t + Z_{t-1}.
+&= b + Z_t - Z_{t-1}.
 \end{align}
 $$
 
