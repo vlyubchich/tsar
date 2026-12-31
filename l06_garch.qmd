@@ -79,6 +79,7 @@ CAD <- readr::read_csv("data/CAD.csv",
                        na = "Bank holiday",
                        skip = 11) %>% 
     filter(!is.na(USD)) %>% 
+    arrange(Date) %>% 
     mutate(lnR = c(NA, diff(log(USD)))) %>% 
     filter(!is.na(lnR))
 
