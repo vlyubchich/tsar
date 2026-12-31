@@ -491,12 +491,25 @@ The vector $[1, -b]$ is the cointegration vector.
 #| code-fold: false
 
 Ut <- lm(Yt ~ Xt)$residuals
+Ut <- ts(Ut, start = start(Yt))
 tseries::adf.test(Ut)
 ```
 
 While each of the time series $X_t$ and $Y_t$ is I(1), the resulting residual series $u_t \sim \mathrm{I}(0)$, thus we conclude, $X_t$ and $Y_t$ are cointegrated.
 
 Apply a simple error correction model (with $n_X = n_Y = 1$), using the R package `dynlm` or just specify lags using the package `dplyr`:
+
+Model using `dynlm::dynlm()`:
+ 
+```{r}
+#| code-fold: false
+
+library(dynlm)
+ecm1 <- dynlm(d(Yt) ~ L(Ut, 1) + L(d(Yt), 1) + L(d(Xt), 1))
+summary(ecm1)
+```
+
+Model using `lm()` and `dplyr::lag()`:
 
 ```{r}
 #| code-fold: false
@@ -507,25 +520,9 @@ ect <- Ut[-length(Ut)]
 # Differenced series
 dy <- diff(Yt)
 dx <- diff(Xt)
-```
 
-Model using `dynlm::dynlm()`:
- 
-```{r}
-#| code-fold: false
-
-library(dynlm)
-ecmdat1 <- cbind(dy, dx, ect)
-ecm1 <- dynlm(dy ~ L(ect, 1) + L(dy, 1) + L(dx, 1), data = ecmdat1)
-summary(ecm1)
-```
-
-Model using `lm()` and `dplyr::lag()`:
-
-```{r}
-#| code-fold: false
-
-ecm2 <- lm(dy ~ dplyr::lag(ect, 1) + 
+# Model
+ecm2 <- lm(dy ~ ect + 
                dplyr::lag(as.vector(dy), 1) + 
                dplyr::lag(as.vector(dx), 1))
 summary(ecm2)
